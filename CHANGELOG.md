@@ -1,5 +1,12 @@
 # Change Log
 
+## [Unreleased]
+### Added
+* Integrated logger helper service for error attribute formatting in log records
+  * Added local `loggerHelperService` interface
+  * Added required `loggerHelper` parameter to `NewConnection`
+    * Breaking change: `NewConnection` signature changed, last parameter is logger helper service
+
 ## [v0.0.12] - 06.05.2025
 ### Changed
 * Added internal error formatter service

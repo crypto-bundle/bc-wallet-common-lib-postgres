@@ -66,8 +66,9 @@ type connectionParams struct {
 
 // Connection struct to store and manipulate postgres database connection...
 type Connection struct {
-	l *slog.Logger
-	e errorFormatterService
+	l  *slog.Logger
+	e  errorFormatterService
+	lh loggerHelperService
 
 	Dbx *sqlx.DB
 
@@ -129,7 +130,7 @@ func (c *Connection) Connect() (*Connection, error) {
 	for i := retryCount; i != 0; i -= retryDecValue {
 		dbx, loopErr := c.tryConnect()
 		if loopErr != nil {
-			c.l.Error("unable to connect to database", slog.Any("error", loopErr),
+			c.l.Error("unable to connect to database", c.lh.ErrorAttr(loopErr),
 				slog.Int(ConnectionRetryCountTag, try))
 
 			err = loopErr
@@ -173,14 +174,18 @@ func (c *Connection) tryConnect() (*sqlx.DB, error) {
 	return dbx, nil
 }
 
-// NewConnection to postgres db...
+// NewConnection creates a connection manager to postgres database.
+// The loggerHelperService is a required dependency and must not be nil:
+// it is stored directly and used for error attribute formatting during logging.
 func NewConnection(logFactorySvc loggerService,
 	errFormatterSvc errorFormatterService,
 	cfgSvc DBConfigService,
+	loggerHelper loggerHelperService,
 ) *Connection {
 	conn := &Connection{
-		e: errFormatterSvc,
-		l: logFactorySvc.NewSlogNamedLoggerEntry("lib-postgres"),
+		e:  errFormatterSvc,
+		l:  logFactorySvc.NewSlogNamedLoggerEntry("lib-postgres"),
+		lh: loggerHelper,
 		params: &connectionParams{
 			host:     cfgSvc.GetDBHost(),
 			port:     cfgSvc.GetDBPort(),
