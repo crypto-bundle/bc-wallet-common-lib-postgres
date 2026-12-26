@@ -17,6 +17,14 @@
   * `Querier` statement-executor interface
   * pgx-native error handling (`pgx.ErrNoRows`) and transaction isolation level options (`pgx.TxOptions`)
 * Added dependency on `github.com/jackc/pgx/v5` (v5.7.4) required by the new pgx driver package
+* Added mirrored unit-test suites for the sqlx and pgx transaction packages — 38 scenarios per package, proving semantic equivalence of both implementations on an identical scenario set:
+  * Successful transaction commit
+  * Automatic rollback when an error occurs
+  * Read committed and read uncommitted isolation levels
+  * Contextual statements — error contracts and detection of unclosed-statement leaks
+  * Try/Must transaction helpers error paths
+  * Tests are fully isolated from a real database: a go-sqlmock based recording driver for the sqlx package, and a fake PostgreSQL wire-protocol server over net.Pipe for the pgx package
+* Added test-only dependency on `github.com/DATA-DOG/go-sqlmock` required by the sqlx package tests
 
 ### Changed
 * Moved sqlx implementation of transaction management from `pkg/postgres` to `pkg/postgres/sqlx`. API and behaviour are unchanged — migration requires only replacement of the import path (`.../pkg/postgres` -> `.../pkg/postgres/sqlx`)
@@ -24,6 +32,9 @@
 
 ### Removed
 * Removed `pkg/postgres` package without compatibility aliases — it is fully replaced by `pkg/postgres/sqlx`
+
+### Fixed
+* Fixed read-uncommitted contextual transaction in the sqlx package — the transaction is now properly stored in the callback context, so contextual statement helpers work inside the callback. No API or signature changes
 
 ## [v0.0.12] - 06.05.2025
 ### Changed

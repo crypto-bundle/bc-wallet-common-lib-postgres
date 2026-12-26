@@ -101,7 +101,7 @@ func (c *Connection) BeginReadCommittedTxRollbackOnError(ctx context.Context,
 func (c *Connection) BeginReadUncommittedTxRollbackOnError(ctx context.Context,
 	callback func(txStmtCtx context.Context) error,
 ) error {
-	txStmt, err := c.Dbx.BeginTx(ctx, &sql.TxOptions{
+	txStmt, err := c.Dbx.BeginTxx(ctx, &sql.TxOptions{
 		Isolation: sql.LevelReadUncommitted,
 		ReadOnly:  false,
 	})
