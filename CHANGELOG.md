@@ -1,6 +1,6 @@
 # Change Log
 
-## [Unreleased]
+## [v0.0.13] - 27.12.2026
 ### Added
 * Integrated logger helper service for error attribute formatting in log records
   * Added local `loggerHelperService` interface
