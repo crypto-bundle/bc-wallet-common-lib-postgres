@@ -28,74 +28,77 @@
  *
  */
 
-package postgres
+package sqlx
 
-import (
-	"fmt"
-)
+import "errors"
 
-var _ CommonDBConfig = (*PostgresConfig)(nil)
+var _ errorFormatterService = (*mockErrFmt)(nil)
 
-type PostgresConfig struct {
-	DBHost     string `envconfig:"POSTGRESQL_SERVICE_HOST"`
-	DBName     string `envconfig:"POSTGRESQL_DATABASE_NAME" secret:"true"`
-	DBUsername string `envconfig:"POSTGRESQL_USERNAME" secret:"true"`
-	DBPassword string `envconfig:"POSTGRESQL_PASSWORD" secret:"true"`
-	DBSSLMode  string `envconfig:"POSTGRESQL_SSL_MODE" default:"prefer"`
-	// DBConnectTimeOut is the timeout in millisecond to connect between connection tries
-	DBConnectTimeOut uint16 `envconfig:"POSTGRESQL_CONNECTION_RETRY_TIMEOUT" default:"5000"`
-	DBPort           uint16 `envconfig:"POSTGRESQL_SERVICE_PORT"`
-	DBMaxOpenConns   uint8  `envconfig:"POSTGRESQL_MAX_OPEN_CONNECTIONS" default:"8"`
-	DBMaxIdleConns   uint8  `envconfig:"POSTGRESQL_MAX_IDLE_CONNECTIONS" default:"8" `
-	// DBConnectRetryCount is the maximum number of reconnection tries. If 0 - infinite loop
-	DBConnectRetryCount uint8 `envconfig:"POSTGRESQL_CONNECTION_RETRY_COUNT" default:"0"`
+// ATTENTION: DO NOT USE THIS ERROR FORMATTER IN PRODUCTION CODE.
+//
+// errMockFormatterSvc - internal implementation of standard crypto-bundle error formatter service,
+// only for mock scenario...
+var errMockFormatterSvc = errors.New("mock_err_formatter")
+
+type mockErrFmt struct {
 }
 
-func (c *PostgresConfig) Prepare() error {
-	return nil
+func (f *mockErrFmt) NewErrorWithCode(text string, code int) error {
+	return errMockFormatterSvc
 }
 
-func (c *PostgresConfig) GetDatabaseDSN() string {
-	return fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=%s",
-		c.DBHost, c.DBPort, c.DBUsername, c.DBPassword, c.DBName, c.DBSSLMode)
+func (f *mockErrFmt) ErrorCodeIsOneOf(err error, codes ...int) (int, bool) {
+	return -1, false
 }
 
-func (c *PostgresConfig) GetDBHost() string {
-	return c.DBHost
+func (f *mockErrFmt) ErrCodeIsOneOf(err error, codes ...int) (int, bool) {
+	return -1, false
 }
 
-func (c *PostgresConfig) GetDBPort() uint16 {
-	return c.DBPort
+func (f *mockErrFmt) ErrorWithCode(_ error, _ int) error {
+	return errMockFormatterSvc
 }
 
-func (c *PostgresConfig) GetDBName() string {
-	return c.DBName
+func (f *mockErrFmt) ErrWithCode(_ error, _ int) error {
+	return errMockFormatterSvc
 }
 
-func (c *PostgresConfig) GetDBUser() string {
-	return c.DBUsername
+func (f *mockErrFmt) ErrorGetCode(_ error) int {
+	return -1
 }
 
-func (c *PostgresConfig) GetDBPassword() string {
-	return c.DBPassword
+func (f *mockErrFmt) ErrGetCode(_ error) int {
+	return -1
 }
 
-func (c *PostgresConfig) GetDBTLSMode() string {
-	return c.DBSSLMode
+func (f *mockErrFmt) ErrorNoWrap(_ error) error {
+	return errMockFormatterSvc
 }
 
-func (c *PostgresConfig) GetDBRetryCount() uint8 {
-	return c.DBConnectRetryCount
+func (f *mockErrFmt) ErrNoWrap(_ error) error {
+	return errMockFormatterSvc
 }
 
-func (c *PostgresConfig) GetDBConnectTimeOut() uint16 {
-	return c.DBConnectTimeOut
+func (f *mockErrFmt) ErrorOnly(_ error, _ ...string) error {
+	return errMockFormatterSvc
 }
 
-func (c *PostgresConfig) GetDBMaxOpenConns() uint8 {
-	return c.DBMaxOpenConns
+func (f *mockErrFmt) Error(_ error, _ ...string) error {
+	return errMockFormatterSvc
 }
 
-func (c *PostgresConfig) GetDBMaxIdleConns() uint8 {
-	return c.DBMaxIdleConns
+func (f *mockErrFmt) Errorf(_ error, _ string, _ ...interface{}) error {
+	return errMockFormatterSvc
+}
+
+func (f *mockErrFmt) NewError(_ ...string) error {
+	return errMockFormatterSvc
+}
+
+func (f *mockErrFmt) NewErrorf(_ string, _ ...interface{}) error {
+	return errMockFormatterSvc
+}
+
+func NewMockErrFormatter() *mockErrFmt {
+	return &mockErrFmt{}
 }

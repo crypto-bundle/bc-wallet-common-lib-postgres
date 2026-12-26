@@ -9,6 +9,38 @@ Library contains:
 * connection manager
 * small function-helpers for work with transaction statement
 
+## Package layout
+
+Driver-specific implementations live in packages named after the driver
+they are built on, under the `pkg/postgres/` subtree:
+
+* `pkg/postgres/sqlx` — implementation based on `github.com/jmoiron/sqlx` and `github.com/lib/pq`.
+
+The import path of the sqlx-based package is:
+
+```
+github.com/crypto-bundle/bc-wallet-common-lib-postgres/pkg/postgres/sqlx
+```
+
+When adding a new driver-specific implementation (for example, `pgx`),
+place it in a package named after that driver (`pkg/postgres/pgx`, and so on).
+
+### Migration for existing consumers
+
+The sqlx-based implementation was moved from `pkg/postgres` to `pkg/postgres/sqlx`.
+The API signatures and behavior are unchanged — migration is a matter of replacing
+the import path:
+
+```go
+import (
+	// before
+	// commonPostgres "github.com/crypto-bundle/bc-wallet-common-lib-postgres/pkg/postgres"
+
+	// after
+	commonPostgres "github.com/crypto-bundle/bc-wallet-common-lib-postgres/pkg/postgres/sqlx"
+)
+```
+
 ## Usage example
 
 Examples of create connection and write database communication code
@@ -19,7 +51,7 @@ package main
 
 import (
 	commonEnvConfig "github.com/crypto-bundle/bc-wallet-common-lib-configs/pkg/envconfig"
-    commonPostgres "github.com/crypto-bundle/bc-wallet-common-lib-postgres/pkg/postgres"
+    commonPostgres "github.com/crypto-bundle/bc-wallet-common-lib-postgres/pkg/postgres/sqlx"
 	commonVault "github.com/crypto-bundle/bc-wallet-common-lib-vault/pkg/vault"
 	commonVaultTokenClient "github.com/crypto-bundle/bc-wallet-common-lib-vault/pkg/vault/client/token"
 )
