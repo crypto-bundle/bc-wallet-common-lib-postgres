@@ -34,7 +34,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"log/slog"
 
 	"github.com/jmoiron/sqlx"
 )
@@ -117,7 +116,7 @@ func (c *Connection) BeginReadUncommittedTxRollbackOnError(ctx context.Context,
 		rollbackErr := txStmt.Rollback()
 		if rollbackErr != nil {
 			c.l.Warn("unable to rollback transaction, probably tx in pending status",
-				slog.Any("error", rollbackErr))
+				c.lh.ErrorAttr(rollbackErr))
 
 			return c.e.ErrorOnly(rollbackErr)
 		}

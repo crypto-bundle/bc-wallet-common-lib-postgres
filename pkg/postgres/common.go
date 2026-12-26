@@ -38,6 +38,10 @@ type loggerService interface {
 	NewSlogLoggerEntryWithFields(fields ...slog.Attr) *slog.Logger
 }
 
+type loggerHelperService interface {
+	ErrorAttr(err error) slog.Attr
+}
+
 //nolint:interfacebloat //it's ok here, we need it we must use it as one big interface
 type errorFormatterService interface {
 	// ErrorNoWrap function for pseudo-wrap error, must be used in case of linter warnings...

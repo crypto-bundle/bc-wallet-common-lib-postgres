@@ -48,7 +48,7 @@ func main() {
 		panic(err)
 	}
 
-	pgConn := commonPostgres.NewConnection(context.Background(), pgConfig, loggerSvc)
+	pgConn := commonPostgres.NewConnection(loggerSvc, errFormatterSvc, pgConfig, loggerHelperSvc)
 	_, err = pgConn.Connect()
 	if err != nil {
 		panic(err)
