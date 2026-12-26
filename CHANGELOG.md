@@ -9,6 +9,8 @@
 
 ## [Unreleased]
 ### Added
+* Added full documentation for the sqlx and pgx packages — driver selection guide, package naming convention and migration instructions (import-only path change for existing consumers; pgx recommended for new consumers)
+  * Documented the required logger helper service constructor dependency for both packages — `NewConnection` examples, `doc.go` notes and migration guidance
 * Documented driver-specific package naming convention in README — each implementation package is named after its PostgreSQL driver (e.g., sqlx, pgx)
 * Added new driver package `pkg/postgres/pgx` — pgx v5 (`github.com/jackc/pgx/v5`) implementation of the transactional API, semantically identical to `pkg/postgres/sqlx`:
   * All 9 transaction helper functions (BeginTx, BeginTxWithRollbackOnError, BeginReadCommittedTxRollbackOnError, BeginReadUncommittedTxRollbackOnError, BeginContextualTxStatement, CommitContextualTxStatement, RollbackContextualTxStatement, TryWithTransaction, MustWithTransaction)
