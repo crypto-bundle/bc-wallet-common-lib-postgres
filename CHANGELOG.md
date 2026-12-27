@@ -1,13 +1,6 @@
 # Change Log
 
-## [v0.0.13] - 27.12.2026
-### Added
-* Integrated logger helper service for error attribute formatting in log records
-  * Added local `loggerHelperService` interface
-  * Added required `loggerHelper` parameter to `NewConnection`
-    * Breaking change: `NewConnection` signature changed, last parameter is logger helper service
-
-## [Unreleased]
+## [v0.0.14] - 27.12.2026
 ### Added
 * Added full documentation for the sqlx and pgx packages — driver selection guide, package naming convention and migration instructions (import-only path change for existing consumers; pgx recommended for new consumers)
   * Documented the required logger helper service constructor dependency for both packages — `NewConnection` examples, `doc.go` notes and migration guidance
@@ -37,6 +30,13 @@
 
 ### Fixed
 * Fixed read-uncommitted contextual transaction in the sqlx package — the transaction is now properly stored in the callback context, so contextual statement helpers work inside the callback. No API or signature changes
+
+## [v0.0.13] - 27.12.2026
+### Added
+* Integrated logger helper service for error attribute formatting in log records
+  * Added local `loggerHelperService` interface
+  * Added required `loggerHelper` parameter to `NewConnection`
+    * Breaking change: `NewConnection` signature changed, last parameter is logger helper service
 
 ## [v0.0.12] - 06.05.2025
 ### Changed
