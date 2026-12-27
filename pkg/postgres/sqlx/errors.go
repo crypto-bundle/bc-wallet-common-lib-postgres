@@ -28,7 +28,7 @@
  *
  */
 
-package postgres
+package sqlx
 
 //nolint:gochecknoglobals // it's ok
 var defaultErrorsFmtSvc errorFormatterService = newConfigErrFormatter()

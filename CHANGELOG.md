@@ -7,6 +7,17 @@
   * Added required `loggerHelper` parameter to `NewConnection`
     * Breaking change: `NewConnection` signature changed, last parameter is logger helper service
 
+## [Unreleased]
+### Added
+* Documented driver-specific package naming convention in README — each implementation package is named after its PostgreSQL driver (e.g., sqlx, pgx)
+
+### Changed
+* Moved sqlx implementation of transaction management from `pkg/postgres` to `pkg/postgres/sqlx`. API and behaviour are unchanged — migration requires only replacement of the import path (`.../pkg/postgres` -> `.../pkg/postgres/sqlx`)
+* Updated README with the new import path
+
+### Removed
+* Removed `pkg/postgres` package without compatibility aliases — it is fully replaced by `pkg/postgres/sqlx`
+
 ## [v0.0.12] - 06.05.2025
 ### Changed
 * Added internal error formatter service

@@ -28,55 +28,74 @@
  *
  */
 
-package postgres
+package sqlx
 
 import (
 	"fmt"
-	"strings"
 )
 
-var _ errorFormatterService = (*errFmt)(nil)
+var _ CommonDBConfig = (*PostgresConfig)(nil)
 
-// ATTENTION: DO NOT USE THIS ERROR FORMATTER IN APPLICATION CODE
-//
-// errFmt - internal implementation of standard crypto-bundle error formatter service,
-// only for lib-postgres library...
-type errFmt struct {
+type PostgresConfig struct {
+	DBHost     string `envconfig:"POSTGRESQL_SERVICE_HOST"`
+	DBName     string `envconfig:"POSTGRESQL_DATABASE_NAME" secret:"true"`
+	DBUsername string `envconfig:"POSTGRESQL_USERNAME" secret:"true"`
+	DBPassword string `envconfig:"POSTGRESQL_PASSWORD" secret:"true"`
+	DBSSLMode  string `envconfig:"POSTGRESQL_SSL_MODE" default:"prefer"`
+	// DBConnectTimeOut is the timeout in millisecond to connect between connection tries
+	DBConnectTimeOut uint16 `envconfig:"POSTGRESQL_CONNECTION_RETRY_TIMEOUT" default:"5000"`
+	DBPort           uint16 `envconfig:"POSTGRESQL_SERVICE_PORT"`
+	DBMaxOpenConns   uint8  `envconfig:"POSTGRESQL_MAX_OPEN_CONNECTIONS" default:"8"`
+	DBMaxIdleConns   uint8  `envconfig:"POSTGRESQL_MAX_IDLE_CONNECTIONS" default:"8" `
+	// DBConnectRetryCount is the maximum number of reconnection tries. If 0 - infinite loop
+	DBConnectRetryCount uint8 `envconfig:"POSTGRESQL_CONNECTION_RETRY_COUNT" default:"0"`
 }
 
-func (f *errFmt) ErrorNoWrap(err error) error {
-	return f.ErrNoWrap(err)
+func (c *PostgresConfig) Prepare() error {
+	return nil
 }
 
-func (f *errFmt) ErrNoWrap(err error) error {
-	return err
+func (c *PostgresConfig) GetDatabaseDSN() string {
+	return fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=%s",
+		c.DBHost, c.DBPort, c.DBUsername, c.DBPassword, c.DBName, c.DBSSLMode)
 }
 
-func (f *errFmt) ErrorOnly(err error, data ...string) error {
-	return fmt.Errorf("%w: %s", err, strings.Join(data, "-"))
+func (c *PostgresConfig) GetDBHost() string {
+	return c.DBHost
 }
 
-func (f *errFmt) Error(err error, data ...string) error {
-	return fmt.Errorf("%w: %s", err, strings.Join(data, "-"))
+func (c *PostgresConfig) GetDBPort() uint16 {
+	return c.DBPort
 }
 
-func (f *errFmt) Errorf(err error, format string, args ...interface{}) error {
-	return f.ErrorOnly(err, fmt.Sprintf(format, args...))
+func (c *PostgresConfig) GetDBName() string {
+	return c.DBName
 }
 
-//nolint:err113
-func (f *errFmt) NewError(details ...string) error {
-	return fmt.Errorf("%s", strings.Join(details, ", "))
+func (c *PostgresConfig) GetDBUser() string {
+	return c.DBUsername
 }
 
-//nolint:err113
-func (f *errFmt) NewErrorf(format string, args ...interface{}) error {
-	return fmt.Errorf(
-		"%s",
-		strings.Join([]string{fmt.Sprintf(format, args...)}, ", "),
-	)
+func (c *PostgresConfig) GetDBPassword() string {
+	return c.DBPassword
 }
 
-func newConfigErrFormatter() *errFmt {
-	return &errFmt{}
+func (c *PostgresConfig) GetDBTLSMode() string {
+	return c.DBSSLMode
+}
+
+func (c *PostgresConfig) GetDBRetryCount() uint8 {
+	return c.DBConnectRetryCount
+}
+
+func (c *PostgresConfig) GetDBConnectTimeOut() uint16 {
+	return c.DBConnectTimeOut
+}
+
+func (c *PostgresConfig) GetDBMaxOpenConns() uint8 {
+	return c.DBMaxOpenConns
+}
+
+func (c *PostgresConfig) GetDBMaxIdleConns() uint8 {
+	return c.DBMaxIdleConns
 }

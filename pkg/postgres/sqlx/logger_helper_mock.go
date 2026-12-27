@@ -28,7 +28,7 @@
  *
  */
 
-package postgres
+package sqlx
 
 import "log/slog"
 
