@@ -10,6 +10,13 @@
 ## [Unreleased]
 ### Added
 * Documented driver-specific package naming convention in README — each implementation package is named after its PostgreSQL driver (e.g., sqlx, pgx)
+* Added new driver package `pkg/postgres/pgx` — pgx v5 (`github.com/jackc/pgx/v5`) implementation of the transactional API, semantically identical to `pkg/postgres/sqlx`:
+  * All 9 transaction helper functions (BeginTx, BeginTxWithRollbackOnError, BeginReadCommittedTxRollbackOnError, BeginReadUncommittedTxRollbackOnError, BeginContextualTxStatement, CommitContextualTxStatement, RollbackContextualTxStatement, TryWithTransaction, MustWithTransaction)
+  * Connection management via `pgxpool.Pool` with the same retry/connect/heal semantics as the sqlx implementation
+  * Mirror integration of logger helper service — local `loggerHelperService` interface, required `loggerHelper` parameter in `NewConnection` (last), `ErrorAttr`-based error logging in `Connect()` and rollback warning paths, `NewMockLoggerHelper` mock
+  * `Querier` statement-executor interface
+  * pgx-native error handling (`pgx.ErrNoRows`) and transaction isolation level options (`pgx.TxOptions`)
+* Added dependency on `github.com/jackc/pgx/v5` (v5.7.4) required by the new pgx driver package
 
 ### Changed
 * Moved sqlx implementation of transaction management from `pkg/postgres` to `pkg/postgres/sqlx`. API and behaviour are unchanged — migration requires only replacement of the import path (`.../pkg/postgres` -> `.../pkg/postgres/sqlx`)
