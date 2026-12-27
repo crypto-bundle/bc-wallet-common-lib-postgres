@@ -1,5 +1,13 @@
 # Change Log
 
+## [v0.0.15] - 27.12.2026
+### Changed
+* Migrated the library to Go 1.27.5 (CBDL-0159)
+
+### Security
+* Updated PostgreSQL driver dependencies fixing known vulnerability issues, including a critical memory-safety flaw (CBDL-0159)
+* Removed a vulnerable indirect cryptographic dependency from the dependency graph entirely (CBDL-0159)
+
 ## [v0.0.14] - 27.12.2026
 ### Added
 * Added full documentation for the sqlx and pgx packages — driver selection guide, package naming convention and migration instructions (import-only path change for existing consumers; pgx recommended for new consumers)
