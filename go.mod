@@ -1,6 +1,6 @@
 module github.com/crypto-bundle/bc-wallet-common-lib-postgres
 
-go 1.23
+go 1.27.5
 
 require (
 	github.com/DATA-DOG/go-sqlmock v1.5.2
